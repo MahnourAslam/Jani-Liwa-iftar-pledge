@@ -129,3 +129,4 @@ button:disabled{opacity:.5;cursor:not-allowed}
 [dir=rtl] body{font-family:'Segoe UI',Tahoma,system-ui,sans-serif}
 @media(max-width:760px){.mode label span{display:none}.lot img{height:120px}.brand{font-size:.84rem;gap:6px}.brand span{width:30px;height:30px;font-size:17px}.mode{gap:6px}.mode select{max-width:104px}.small{padding:6px 8px}.topbar{gap:8px}}
 body{overflow-x:clip}
+textarea{width:100%;font:inherit;padding:.7rem;border:1px solid var(--line,#d8d2c4);border-radius:10px;background:#fff;color:inherit;resize:vertical}

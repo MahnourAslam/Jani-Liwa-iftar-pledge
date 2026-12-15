@@ -49,3 +49,17 @@ test('pledge codes round-trip and invalid codes are rejected', () => {
   assert.equal(decodePledge(encodePledge({ ...pledge, kg: 99999 })), null);
   assert.equal(decodePledge(encodePledge({ ...pledge, lot: 'unknown' })), null);
 });
+
+import { rulesParse, sanitize } from '../src/parse.js';
+
+test('rules parser reads English and Arabic order messages', () => {
+  assert.deepEqual(rulesParse('We run a mosque iftar for 200 people, need 150 kg khalas'), { people: 200, kg: 150, variety: 0, type: 1 });
+  const ar = rulesParse('شركتنا تبي دباس لـ ٣٠٠ موظف طوال رمضان');
+  assert.equal(ar.people, 300); assert.equal(ar.days, 30); assert.equal(ar.variety, 1); assert.equal(ar.type, 0);
+  assert.deepEqual(rulesParse('hello'), {});
+});
+
+test('sanitize drops invalid fields and unknown keys', () => {
+  assert.deepEqual(sanitize({ people: 99999, kg: '120', type: 9, variety: 1, by: '2028-01-01', org: '  Acme  ', evil: 'x' }), { kg: 120, variety: 1, org: 'Acme' });
+  assert.deepEqual(sanitize(null), {});
+});

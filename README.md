@@ -23,6 +23,14 @@ Buyers **pledge** a quantity of Khalas or Dabbas dates from a named Liwa farm fo
 - Pledges are non-binding. There is no payment, authentication or backend: data stays in the browser, and pledges from other phones are pooled through short pledge codes.
 - Evidence of real use (seller quote, buyer letters of intent, tester notes) is listed in `evidence/` as it is collected. Nothing there is claimed until it exists.
 
+## AI order reader
+
+On the Pledge tab, a buyer can paste a WhatsApp-style message (Arabic or English). The app fills the form: people, days, kg, variety, buyer type, organisation and delivery date. The buyer must check every field before submitting.
+
+- `api/parse-worker.js` is a small Cloudflare Worker that sends the message to Google Gemini and returns only validated fields (`src/parse.js` `sanitize`). The API key is a Worker secret and is never in the site.
+- Deploy: `npx wrangler deploy api/parse-worker.js --name liwa-parse`, then `npx wrangler secret put GEMINI_API_KEY --name liwa-parse`. In the GitHub repo, add the Worker URL as an Actions variable named `PARSE_URL`, then re-run the workflow.
+- Until that is deployed the app uses simple keyword rules and says so on screen ("AI not connected"). It never claims AI was used when it was not.
+
 ## Run and test
 
 ```sh

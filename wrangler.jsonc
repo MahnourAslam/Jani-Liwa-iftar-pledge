@@ -1,0 +1,5 @@
+{
+  "name": "liwa-parse",
+  "compatibility_date": "2026-12-08",
+  "main": "api/parse-worker.js"
+}

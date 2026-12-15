@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ChartBar, Check, Copy, Leaf, Translate, Users, WhatsappLogo } from '@phosphor-icons/react';
+import { ArrowRight, ChartBar, Check, Copy, Leaf, Sparkle, Translate, Users, WhatsappLogo } from '@phosphor-icons/react';
+import { parseOrder } from './parse.js';
 import { FEE_RATE, RAMADAN_START, buyerTypes, decodePledge, demo, economics, encodePledge, estimateKg, lots, varieties } from './domain.js';
 
 const key = 'liwa-iftar-pledge-v1';
+const PARSE_URL = import.meta.env.VITE_PARSE_URL || ''; // URL of the deployed api/parse-worker.js; empty = keyword fallback
 const TEAM_WHATSAPP = ''; // set to the team number, digits only with country code, e.g. 9715XXXXXXXX
 const initial = { mode: 'demo', lang: 'en', pledges: [], demoPledges: demo, decisions: {}, prices: {}, costs: {}, notes: [] };
 const typesAr = ['شركة أو مكتب', 'مسجد أو إفطار خيري', 'نادٍ أو جمعية جامعية', 'مطعم أو مزوّد طعام', 'عائلة أو مجموعة'];
@@ -30,6 +32,8 @@ const T = {
     saved: 'Pledge saved.', share: 'Send on WhatsApp', copy: 'Copy pledge code', copied: 'Copied',
     farmTitle: 'Pooled demand for your lot', farmText: 'See what buyers have pledged, what you would keep after packing and delivery, and decide whether to accept the lot.',
     accept: 'Accept lot', revise: 'Revise price', decline: 'Decline', save: 'Save price',
+    paste: 'Paste an order message', pasteHint: 'e.g. Our mosque needs dates for 300 people for iftar, about 150 kg Khalas', fill: 'Fill the form', reading: 'Reading…',
+    viaAi: 'Read by AI. Check every field before submitting.', viaRules: 'Read by simple keyword rules (AI not connected). Check every field.', nothing: 'Could not find any details. Fill the form by hand.',
   },
   ar: {
     nav: { Pledge: 'تعهّد', Farm: 'المزرعة', Impact: 'الأثر' },
@@ -45,6 +49,8 @@ const T = {
     saved: 'تم حفظ تعهّدك.', share: 'أرسل عبر واتساب', copy: 'نسخ رمز التعهّد', copied: 'تم النسخ',
     farmTitle: 'الطلبات المجمّعة لدفعتك', farmText: 'اطّلع على ما تعهّد به المشترون، وما ستحصل عليه بعد التعبئة والتوصيل، ثم قرّر قبول الدفعة.',
     accept: 'قبول الدفعة', revise: 'تعديل السعر', decline: 'رفض', save: 'حفظ السعر',
+    paste: 'الصق رسالة الطلب', pasteHint: 'مثال: مسجدنا يحتاج تمور لـ ٣٠٠ شخص للإفطار، حوالي ١٥٠ كجم خلاص', fill: 'عبّئ النموذج', reading: 'جارٍ القراءة…',
+    viaAi: 'قرأها الذكاء الاصطناعي. راجع كل حقل قبل الإرسال.', viaRules: 'قُرئت بقواعد كلمات بسيطة (الذكاء الاصطناعي غير متصل). راجع كل حقل.', nothing: 'لم نجد تفاصيل. عبّئ النموذج يدوياً.',
   },
 };
 
@@ -72,6 +78,8 @@ function Buyer({ state, pledges, lang, onSubmit, navigate }) {
   const [est, setEst] = useState({ people: 200, days: 30 });
   const [saved, setSaved] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [type, setType] = useState(0), [org, setOrg] = useState(''), [by, setBy] = useState('2027-02-05');
+  const [msg, setMsg] = useState(''), [reading, setReading] = useState(false), [readNote, setReadNote] = useState('');
   const lot = lotOf(state, lots.find(l => l.id === lotId));
   const [price, setPrice] = useState(lot.ask);
   useEffect(() => setPrice(lot.ask), [lotId, lot.ask]);
@@ -79,11 +87,25 @@ function Buyer({ state, pledges, lang, onSubmit, navigate }) {
   function submit(event) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const pledge = { id: crypto.randomUUID(), lot: lotId, type: +data.get('type'), org: String(data.get('org') || '').trim().slice(0, 40),
+    const pledge = { id: crypto.randomUUID(), lot: lotId, type, org: org.trim().slice(0, 40),
       kg: Math.round(+data.get('kg')), by: data.get('by'), maxPrice: +data.get('price') };
     onSubmit(pledge);
     setSaved(pledge);
     setCopied(false);
+  }
+  async function readMessage() {
+    setReading(true); setReadNote('');
+    try {
+      const { source, fields: f } = await parseOrder(msg, PARSE_URL);
+      if (!Object.keys(f).length) { setReadNote(t.nothing); return; }
+      if (f.variety !== undefined) { const match = lots.find(l => l.variety === f.variety); if (match) setLotId(match.id); }
+      if (f.people || f.days) setEst(e => ({ people: f.people ?? e.people, days: f.days ?? e.days }));
+      if (f.kg) setKg(f.kg); else if (f.people) setKg(estimateKg({ people: f.people, days: f.days ?? est.days }));
+      if (f.type !== undefined) setType(f.type);
+      if (f.org) setOrg(f.org);
+      if (f.by && f.by >= today()) setBy(f.by);
+      setReadNote(source === 'ai' ? t.viaAi : t.viaRules);
+    } catch { setReadNote(t.nothing); } finally { setReading(false); }
   }
   const savedLot = saved && lotOf(state, lots.find(l => l.id === saved.lot));
   const savedEco = saved && economics(savedLot, pledges, savedLot.ask, savedLot);
@@ -125,15 +147,18 @@ function Buyer({ state, pledges, lang, onSubmit, navigate }) {
               <a className="primary link" href={wa} target="_blank" rel="noreferrer"><WhatsappLogo /> {t.share}</a></div></div></div>}
         </div>
         <form onSubmit={submit}>
+          <label className="wide">{t.paste}<textarea rows="3" value={msg} maxLength="1200" placeholder={t.pasteHint} onChange={e => setMsg(e.target.value)} /></label>
+          <button type="button" className="secondary wide" disabled={reading || !msg.trim()} onClick={readMessage}><Sparkle /> {reading ? t.reading : t.fill}</button>
+          {readNote && <p className="fine wide" role="status">{readNote}</p>}
           <label className="wide">{t.lot}<select value={lotId} onChange={e => setLotId(e.target.value)}>{lots.map(l => <option key={l.id} value={l.id}>{l.farm} · {varietyName(l.variety, ar)}</option>)}</select></label>
-          <label>{t.type}<select name="type">{buyerTypes.map((_, i) => <option key={i} value={i}>{typeName(i, ar)}</option>)}</select></label>
-          <label>{t.org}<input name="org" maxLength="40" /></label>
+          <label>{t.type}<select name="type" value={type} onChange={e => setType(+e.target.value)}>{buyerTypes.map((_, i) => <option key={i} value={i}>{typeName(i, ar)}</option>)}</select></label>
+          <label>{t.org}<input name="org" maxLength="40" value={org} onChange={e => setOrg(e.target.value)} /></label>
           <label>{t.people}<input type="number" min="1" max="5000" value={est.people} onChange={e => setEst({ ...est, people: +e.target.value })} /></label>
           <label>{t.days}<input type="number" min="1" max="30" value={est.days} onChange={e => setEst({ ...est, days: +e.target.value })} /></label>
           <button type="button" className="secondary wide" onClick={() => setKg(estimateKg(est))}>{t.estimate}</button>
           <p className="fine wide">{t.estimateNote}</p>
           <label>{t.kg}<input required name="kg" type="number" min="1" max="5000" value={kg} onChange={e => setKg(+e.target.value)} /></label>
-          <label>{t.by}<input required type="date" name="by" min={today()} max={RAMADAN_START} defaultValue="2027-02-05" /></label>
+          <label>{t.by}<input required type="date" name="by" min={today()} max={RAMADAN_START} value={by} onChange={e => setBy(e.target.value)} /></label>
           <label className="wide">{t.price}<input required name="price" type="number" min="1" max="500" value={price} onChange={e => setPrice(+e.target.value)} /></label>
           <label className="check wide"><input required type="checkbox" /> {t.consent}</label>
           <button className="primary wide">{t.submit} <ArrowRight /></button>
