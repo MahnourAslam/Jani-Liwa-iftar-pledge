@@ -22,7 +22,7 @@ export default {
     let text;
     try { text = String((await request.json()).text || '').trim().slice(0, 1200); } catch { return new Response('Bad request', { status: 400, headers: cors }); }
     if (!text) return new Response('Bad request', { status: 400, headers: cors });
-    const model = env.MODEL || 'gemini-2.5-flash';
+    const model = env.MODEL || 'gemini-3.5-flash-lite';
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
