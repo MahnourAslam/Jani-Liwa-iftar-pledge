@@ -58,6 +58,3 @@ The kg estimator assumes 3 dates per person per day at about 12 g each. These ar
 
 No payments, accounts, messaging or backend. Taxes, licences, food-safety rules and labelling for selling packed dates are not yet confirmed and must be checked with ADAFSA and the relevant authorities before any real sale. Ramadan 2027 is expected to begin around 8 February 2027, subject to moon sighting.
 
-## AI-assisted development
-
-Claude (Anthropic) helped research Al Dhafra, assess competing ideas, write code, tests and documentation. The team directs the product decisions and is responsible for all evidence claims.
