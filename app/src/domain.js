@@ -1,56 +1,73 @@
-export const experiences = [
-  ['Date grove & tasting', 'Walk among date palms and discover local varieties.', 'date-palm-operations.png'],
-  ['Water in the desert', 'Explore how oasis agriculture makes use of scarce water.', 'liwa-map-aerial.png'],
-  ['From palm to pantry', 'Explore how Emirati dates are grown and prepared.', 'liwa-oasis-hero.png'],
+// Liwa Iftar Pledge: pool Ramadan date pledges until a farm lot reaches its minimum.
+export const buyerTypes = [
+  'Company or office', 'Mosque or charity iftar', 'University club or society', 'Restaurant or caterer', 'Family or group',
 ];
-export const areas = ['Liwa Oasis', 'Mezaira’a'];
-export const slots = ['Morning', 'Afternoon', 'Evening'];
-export const demo = [
-  [0, 0, 18, 0, 5, 120], [0, 0, 18, 0, 6, 105], [0, 0, 19, 0, 4, 115],
-  [1, 1, 20, 1, 7, 85], [1, 1, 20, 1, 3, 90], [2, 0, 19, 1, 5, 95],
-].map(([experience, area, day, slot, people, budget], i) => ({
-  id: 'demo-' + i, experience, area, date: '2026-12-' + day, slot, people, budget, flexible: i === 2,
-}));
-const day = date => Date.parse(date + 'T00:00:00Z') / 86400000;
-const iso = date => new Date(date * 86400000).toISOString().slice(0, 10);
+export const varieties = ['Khalas', 'Dabbas'];
+export const FEE_RATE = 0.05; // platform fee, shown to the buyer and to the farmer
+export const DEPOSIT_RATE = 0.3;
+export const RAMADAN_START = '2027-02-08'; // approximate, depends on moon sighting
 
-// Each group must share at least one actual day. Requests are never counted twice.
-export function aggregate(requests) {
-  const groups = [];
-  for (const request of requests) {
-    const preferred = day(request.date);
-    const start = preferred - Number(request.flexible);
-    const end = preferred + Number(request.flexible);
-    const group = groups.find(g => g.experience === request.experience && g.area === request.area &&
-      g.slot === request.slot && g.start <= end && start <= g.end);
-    if (group) {
-      group.start = Math.max(group.start, start);
-      group.end = Math.min(group.end, end);
-      group.members.push(request);
-    } else {
-      groups.push({ id: request.id, experience: request.experience, area: request.area, slot: request.slot,
-        start, end, members: [request] });
-    }
-  }
-  return groups.map(g => ({
-    ...g, date: iso(Math.max(g.start, Math.min(g.end, day(g.members[0].date)))),
-    people: g.members.reduce((total, r) => total + r.people, 0),
-    price: Math.min(...g.members.map(r => r.budget)),
-  })).sort((a, b) => a.date.localeCompare(b.date));
+// SAMPLE lots. Names and prices are placeholders until a real seller confirms a quote.
+export const lots = [
+  { id: 'lot-khalas', farm: 'Sample Liwa farm', variety: 0, ask: 28, minKg: 150, maxKg: 600, packCost: 3, fixed: 150 },
+  { id: 'lot-dabbas', farm: 'Sample Liwa farm', variety: 1, ask: 32, minKg: 100, maxKg: 300, packCost: 3, fixed: 150 },
+];
+
+export const demo = [
+  ['lot-khalas', 0, 90, '2027-02-04', 30, 'Demo company A'],
+  ['lot-khalas', 1, 60, '2027-02-05', 30, 'Demo mosque committee'],
+  ['lot-khalas', 2, 25, '2027-02-03', 26, 'Demo student club'],
+  ['lot-khalas', 3, 40, '2027-02-05', 35, 'Demo caterer'],
+  ['lot-dabbas', 0, 45, '2027-02-04', 34, 'Demo company B'],
+  ['lot-dabbas', 4, 20, '2027-02-06', 30, 'Demo family'],
+].map(([lot, type, kg, by, maxPrice, org], i) => ({ id: 'demo-' + i, lot, type, kg, by, maxPrice, org }));
+
+// Rough planning estimate only. Defaults are editable assumptions, not measured values.
+export function estimateKg({ people, days, datesPerPerson = 3, gramsPerDate = 12 }) {
+  const grams = Math.max(0, people) * Math.max(0, days) * Math.max(0, datesPerPerson) * Math.max(0, gramsPerDate);
+  return Math.max(1, Math.ceil(grams / 1000));
 }
 
-export function economics(group, { fixed, variable, capacity }, price = group.price) {
-  const eligible = group.members.filter(r => r.budget >= price);
-  const eligiblePeople = eligible.reduce((total, r) => total + r.people, 0);
-  // Find the fullest feasible attendance without splitting any visitor party.
+function fullestKg(pledges, capacity) {
+  // Whole pledges only, never split a buyer's order.
   const possible = new Set([0]);
-  for (const request of eligible) {
-    for (const count of [...possible]) if (count + request.people <= capacity) possible.add(count + request.people);
-  }
-  const seats = Math.max(...possible);
-  const margin = price - variable;
-  const minimum = margin > 0 ? Math.max(1, Math.ceil(fixed / margin)) : margin === 0 && fixed === 0 ? 1 : Infinity;
-  const revenue = seats * price;
-  const cost = fixed + variable * seats;
-  return { seats, eligiblePeople, minimum, revenue, cost, surplus: revenue - cost, viable: seats >= minimum };
+  for (const p of pledges) for (const count of [...possible]) if (count + p.kg <= capacity) possible.add(count + p.kg);
+  return Math.max(...possible);
+}
+
+export function economics(lot, pledges, price = lot.ask, costs = lot) {
+  const eligible = pledges.filter(p => p.lot === lot.id && p.maxPrice >= price);
+  const eligibleKg = eligible.reduce((total, p) => total + p.kg, 0);
+  const kg = fullestKg(eligible, lot.maxKg);
+  const revenue = kg * price;
+  const fee = Math.round(revenue * FEE_RATE * 100) / 100;
+  const variable = kg * costs.packCost;
+  const net = kg ? revenue - fee - variable - costs.fixed : 0;
+  const confirmed = kg >= lot.minKg;
+  return {
+    kg, eligibleKg, count: eligible.length, revenue, fee, variable, net,
+    perKg: kg ? net / kg : 0, share: revenue ? net / revenue : 0,
+    deposit: Math.round(revenue * DEPOSIT_RATE), confirmed,
+    needed: Math.max(0, lot.minKg - kg), progress: Math.min(1, kg / lot.minKg),
+  };
+}
+
+const b64 = text => btoa(unescape(encodeURIComponent(text))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64 = text => decodeURIComponent(escape(atob(text.replace(/-/g, '+').replace(/_/g, '/'))));
+
+// Pledges made on one phone can be sent to the team as a short code and pooled elsewhere.
+export function encodePledge(p) {
+  return 'LIP1.' + b64(JSON.stringify([p.lot, p.type, p.kg, p.by, p.maxPrice, p.org || '']));
+}
+
+export function decodePledge(code) {
+  try {
+    const text = String(code).trim().split(/\s+/).find(part => part.startsWith('LIP1.'));
+    if (!text) return null;
+    const [lot, type, kg, by, maxPrice, org] = JSON.parse(unb64(text.slice(5)));
+    if (!lots.some(l => l.id === lot) || !Number.isInteger(type) || type < 0 || type >= buyerTypes.length) return null;
+    if (!Number.isInteger(kg) || kg < 1 || kg > 5000 || !(maxPrice >= 1 && maxPrice <= 500)) return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(by)) return null;
+    return { id: 'code-' + text.slice(5, 21), lot, type, kg, by, maxPrice, org: String(org || '').slice(0, 40), source: 'code' };
+  } catch { return null; }
 }

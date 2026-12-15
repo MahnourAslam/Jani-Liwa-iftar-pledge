@@ -1,27 +1,29 @@
-# Dhafra Harvest
+# Liwa Iftar Pledge
 
-Tatweer Hackathon 2026 · Community track · Al Dhafra, UAE
+Tatweer Hackathon 2026 · Track 2 Community · Al Dhafra, UAE · Team mNm
 
-## Problem and proposed solution
+(Evolved from our earlier Dhafra Harvest prototype, same repository.)
 
-Visitors already travel to Liwa for its landscapes and events. The team is testing whether some of that visitor demand could support small, viable experiences at independent agricultural producers. A working farm may need to estimate attendance, staffing and costs before offering a visit.
+## Problem
 
-Dhafra Harvest captures a non-binding expression of interest, groups compatible parties, and lets a prospective host assess costs, capacity and pricing before accepting for follow-up, declining or proposing a different price. There are no confirmed experiences, partnerships, transactions or measured economic outcomes in this prototype.
+Al Dhafra date farmers sell a large share of their crop in short festival windows or in bulk to traders and auctions. Ramadan is the biggest date-buying moment of the year, yet small farms have no easy way to reach organisations that buy in bulk: offices giving staff gifts, mosque and charity iftars, university clubs, restaurants and caterers.
 
-## Benchmarking and alternatives
+## Solution
 
-- Japan’s countryside stays illustrate how rural experiences can be coordinated around local communities. [Japan Ministry of Agriculture, Forestry and Fisheries](https://www.maff.go.jp/kinki/seisaku/nosonsinko/kyousei/nouhaku/attach/pdf/nouhaku-220.pdf)
-- Japan’s Michi-no-Eki roadside stations combine stops, local information and community functions. Dhafra Harvest takes inspiration from connecting existing visitor journeys to local producers. [Japan Ministry of Land, Infrastructure, Transport and Tourism](https://www.mlit.go.jp/road/road_e/q7_restareas.html)
-- Scotland’s diversification strategy treats agritourism as part of farm resilience and supports investment in farm-based offerings. [Scottish Government](https://www.gov.scot/publications/rural-support-plan-rsp-annex/pages/32/)
-- Nama provides farm diversification ideas and practical guides, including date farm tours. [Nama](https://namainitiative.ae/)
-- Deech provides searchable farm, product and service listings with direct seller contact. [Deech](https://www.deech.ae/en/)
-- Qasr Al Sarab offers existing desert experiences in Liwa. The Liwa International Festival is a public destination and a potential channel to test visitor interest. [Anantara](https://www.anantara.com/en/qasr-al-sarab-abu-dhabi/experiences) · [Experience Abu Dhabi](https://visitabudhabi.ae/en/campaign/liwa-international-festival-2026)
+Buyers **pledge** a quantity of Khalas or Dabbas dates from a named Liwa farm for Ramadan 2027. Pledges are **pooled** until the farm's minimum lot is reached. The farmer sees the pooled demand, what they would keep after packing, delivery and a 5% platform fee, and accepts, revises the price or declines. A suggested 30% deposit applies once a lot is confirmed.
 
-Our differentiation hypothesis is that farmers value a group with specific timing, preferences and budgets before committing resources. We have yet to test whether this changes the decision to host.
+- Buyers: pledge form, kg estimator (editable assumptions), live lot progress, English and Arabic.
+- Farmer: pooled demand, price and cost calculator, transparent farmer share.
+- Team: pledge codes from other phones can be pooled; tester notes; JSON export.
+
+## What is real and what is not
+
+- The two lots in the app are **sample lots**. Farm name, prices and minimums are placeholders until a real seller confirms a quote.
+- Demo data is synthetic and labelled. Use **Local data** for real pledges.
+- Pledges are non-binding. There is no payment, authentication or backend: data stays in the browser, and pledges from other phones are pooled through short pledge codes.
+- Evidence of real use (seller quote, buyer letters of intent, tester notes) is listed in `evidence/` as it is collected. Nothing there is claimed until it exists.
 
 ## Run and test
-
-From the repository root, run:
 
 ```sh
 cd app
@@ -30,25 +32,24 @@ npm test
 npm run dev
 ```
 
-Use the local URL printed by Vite. Run `npm run build` for a deployable static build in `app/dist/client` relative to the repository root. The Pages workflow runs domain tests before publishing.
+`npm run build` produces `app/dist/client`. The Pages workflow runs the tests before publishing.
 
-The app starts with synthetic Demo data. Select Local data for an initially empty sandbox. Try submitting an interest, opening Farmer to adjust costs or record a decision, then checking Map and Impact. Reset or export the selected dataset on Impact.
+## Pooling and economics
 
-## Matching and economics
+A lot pools whole pledges whose maximum price is at or above the farmer's price, up to the lot's capacity. The lot confirms when pooled kg reaches the minimum. Revenue = kg × price. Farmer net = revenue − 5% fee − packing cost × kg − fixed delivery cost. Deposit suggestion = 30% of revenue.
 
-Requests must share an experience, broad area, time slot and at least one date. Flexible requests allow one day either side. The greedy matching algorithm assigns each party to one compatible window. The default price is the lowest maximum budget in the window. The calculator finds the fullest whole-party attendance within capacity and excludes parties whose budget is below a proposed price. Break-even is the ceiling of fixed costs divided by per-visitor contribution, with a minimum of one attendee. Dashboard forecasts use baseline prices, capacity and assumed attendance.
+The kg estimator assumes 3 dates per person per day at about 12 g each. These are planning assumptions, editable by the buyer.
+
+## Sources of inspiration
+
+- Japan's furusato nozei (hometown donation) scheme, where people pledge to a region and receive its produce.
+- Local-first buying by hotels, such as the UAE's Sustainable Product initiative, which targets 25% local agricultural products in hotels and restaurants.
+- Ramadan date demand in the UAE (restaurants, hotels, mosques and gifting).
 
 ## Limits
 
-Data and host actions persist in one browser through local storage. There is no authentication, cross-device sync, booking, messaging or payment. No personal contact details are collected. Cost assumptions exclude taxes, permits, insurance and visitor-safety costs unless explicitly entered. Historic demo dates are retained to reproduce the hackathon scenario. The map uses [OpenStreetMap](https://www.openstreetmap.org/copyright) and approximate public landmark coordinates for [Mezaira’a](https://www.openstreetmap.org/#map=13/23.1323/53.7966) and [Tal Moreeb](https://www.openstreetmap.org/#map=14/22.9805/53.7866). Demand markers and potential areas are illustrative. Images are AI-generated interpretations of Liwa landscapes.
-
-## Validation plan and Milestone 3 · 15 December 2026
-
-1. Bring a public prototype, source repository, and a short walkthrough from interest submission to farmer decision.
-2. Test the workflow with eligible visitors and independent producers. Record comprehension of non-binding interest, date flexibility, willingness to pay, likely hosting costs, and reasons to accept or decline.
-3. Report actual test participation and observations alongside open assumptions. Separate synthetic tests, real expressions of interest, host follow-up, and completed transactions.
-4. Present a benchmark comparison and pilot proposal covering consent, operating costs, farm permissions, and the conditions to proceed. Treat each as a planned deliverable until evidence is available.
+No payments, accounts, messaging or backend. Taxes, licences, food-safety rules and labelling for selling packed dates are not yet confirmed and must be checked with ADAFSA and the relevant authorities before any real sale. Ramadan 2027 is expected to begin around 8 February 2027, subject to moon sighting.
 
 ## AI-assisted development
 
-OpenAI Codex assisted with interpreting the team’s brief and visual references, researching public benchmarks, implementing and styling the frontend, authoring domain tests and deployment configuration, and drafting documentation. OpenAI ImageGen created the three illustration assets. The supplied prototype and brief informed the workflow, labels and differentiating hypothesis. No user research or partnership evidence was generated.
+Claude (Anthropic) helped research Al Dhafra, assess competing ideas, write code, tests and documentation. The team directs the product decisions and is responsible for all evidence claims.
