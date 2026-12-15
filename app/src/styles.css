@@ -130,3 +130,5 @@ button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:760px){.mode label span{display:none}.lot img{height:120px}.brand{font-size:.84rem;gap:6px}.brand span{width:30px;height:30px;font-size:17px}.mode{gap:6px}.mode select{max-width:104px}.small{padding:6px 8px}.topbar{gap:8px}}
 body{overflow-x:clip}
 textarea{width:100%;font:inherit;padding:.7rem;border:1px solid var(--line,#d8d2c4);border-radius:10px;background:#fff;color:inherit;resize:vertical}
+.role{display:flex;gap:8px;align-items:center;margin:0 0 12px;padding:10px 12px;border-radius:8px;background:#e6efdc;color:#1d3a26;font-size:.86rem;font-weight:600}.role.farmer{background:#f3e6c4;color:#5a3f0b}.role svg{flex:none}
+.brand-logo{width:30px;height:30px;border-radius:8px;vertical-align:middle;display:inline-block}.brand-name{font-weight:700;letter-spacing:.2px}

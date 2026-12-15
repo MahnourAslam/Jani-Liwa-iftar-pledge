@@ -19,7 +19,7 @@ const dateLabel = date => new Date(date + 'T12:00:00Z').toLocaleDateString('en-G
 
 const T = {
   en: {
-    nav: { Pledge: 'Pledge', Farm: 'Farm', Impact: 'Impact' },
+    nav: { Pledge: 'Buyer', Farm: 'Farmer', Impact: 'Impact' },
     tag: 'LIWA, AL DHAFRA · RAMADAN 2027', title: 'Ramadan iftar, from Liwa farms.',
     text: 'Pledge dates from named Liwa farms for your office, mosque or club. Orders are pooled until a farm’s minimum lot is reached, and the farmer is paid directly.',
     plan: 'Make a pledge', lotsTitle: 'Open lots', sample: 'Sample lots. Farm names and prices are placeholders until a real seller confirms a quote.',
@@ -36,7 +36,7 @@ const T = {
     viaAi: 'Read by AI. Check every field before submitting.', viaRules: 'Read by simple keyword rules (AI not connected). Check every field.', nothing: 'Could not find any details. Fill the form by hand.',
   },
   ar: {
-    nav: { Pledge: 'تعهّد', Farm: 'المزرعة', Impact: 'الأثر' },
+    nav: { Pledge: 'مشترٍ', Farm: 'مزارع', Impact: 'الأثر' },
     tag: 'ليوا، الظفرة · رمضان ٢٠٢٧', title: 'إفطار رمضان من مزارع ليوا',
     text: 'تعهّد بتمور من مزارع ليوا لمكتبك أو مسجدك أو ناديك. تُجمَّع الطلبات حتى تبلغ كل دفعة الحد الأدنى للمزرعة، ويُدفع للمزارع مباشرة.',
     plan: 'قدّم تعهّدك', lotsTitle: 'الدفعات المفتوحة', sample: 'دفعات تجريبية: أسماء المزارع والأسعار نموذجية إلى أن يؤكّد بائع حقيقي سعره.',
@@ -110,7 +110,7 @@ function Buyer({ state, pledges, lang, onSubmit, navigate }) {
   const savedLot = saved && lotOf(state, lots.find(l => l.id === saved.lot));
   const savedEco = saved && economics(savedLot, pledges, savedLot.ask, savedLot);
   const code = saved && encodePledge(saved);
-  const message = saved && `Liwa Iftar Pledge (non-binding)\n${saved.kg} kg ${varieties[savedLot.variety]} from ${savedLot.farm}, deliver by ${saved.by}, up to AED ${saved.maxPrice}/kg.\n${buyerTypes[saved.type]}${saved.org ? ' · ' + saved.org : ''}\n${code}`;
+  const message = saved && `Jani — Liwa Iftar Pledge (non-binding)\n${saved.kg} kg ${varieties[savedLot.variety]} from ${savedLot.farm}, deliver by ${saved.by}, up to AED ${saved.maxPrice}/kg.\n${buyerTypes[saved.type]}${saved.org ? ' · ' + saved.org : ''}\n${code}`;
   const wa = 'https://wa.me/' + TEAM_WHATSAPP + '?text=' + encodeURIComponent(message || '');
   async function copy() {
     try { await navigator.clipboard.writeText(code); setCopied(true); } catch { setCopied(false); }
@@ -125,6 +125,7 @@ function Buyer({ state, pledges, lang, onSubmit, navigate }) {
       <div className="hero-caption"><span>LIWA OASIS, AL DHAFRA</span><small>Illustrative landscape</small></div>
     </section>
     <main className="container">
+      <p className="role" role="status"><Users /> {ar ? 'أنت تشاهد: واجهة المشتري. للمزارع، افتح تبويب «مزارع» بالأسفل.' : 'You are viewing: Buyer view. Farmers: open the Farmer tab at the bottom.'}</p>
       {state.mode === 'demo' && <p className="banner" role="status">Demo data is showing. Switch Dataset to Local data to record real pledges.</p>}
       <section className="section-title"><div><span className="eyebrow">{t.lotsTitle}</span><h2>{ar ? 'اختر مزرعة ودفعة.' : 'Pick a farm and variety.'}</h2></div><p>{t.sample}</p></section>
       <div className="lots">{lots.map((raw, i) => {
@@ -178,6 +179,7 @@ function Farm({ state, pledges, lang, onPrice, onCosts, onDecision }) {
   const decision = state.decisions[state.mode + ':' + lotId];
   const num = (name, value, max) => onCosts(lotId, { ...(state.costs[lotId] || {}), [name]: Math.max(0, Math.min(max, +value || 0)) });
   return <main className="container dashboard">
+    <p className="role farmer" role="status"><Leaf /> {ar ? 'أنت تشاهد: واجهة المزارع. للمشتري، افتح تبويب «مشترٍ» بالأسفل.' : 'You are viewing: Farmer view. Buyers: open the Buyer tab at the bottom.'}</p>
     <section className="dash-hero" style={{ '--photo': `url(${asset('date-palm-operations.png')})` }}>
       <div className="heading"><span className="eyebrow">{ar ? 'للمزارع' : 'FOR THE FARMER'}</span><h1>{t.farmTitle}</h1><p>{t.farmText}</p></div>
       <div className="metrics"><Metric label={ar ? 'المُتعهَّد به' : 'Pledged within your price'} value={e.kg + ' kg'} detail={`${e.count} ${ar ? 'تعهّد' : (e.count === 1 ? 'pledge' : 'pledges')} · ${t.min} ${lot.minKg} kg`} />
@@ -278,7 +280,7 @@ export function App() {
     if (!confirm(mode === 'demo' ? 'Restore the original demo pledges?' : 'Remove all local pledges?')) return;
     set({ [listKey]: mode === 'demo' ? demo : [] });
   }
-  return <><header className="topbar"><button className="brand" onClick={() => navigate('Pledge')}><span><Leaf weight="fill" /></span> Liwa Iftar Pledge</button>
+  return <><header className="topbar"><button className="brand" onClick={() => navigate('Pledge')}><img className="brand-logo" src={asset('jani-icon.png')} alt="" /> <span className="brand-name">Jani</span></button>
     <nav aria-label="Main navigation">{nav.map(([name, Icon]) => <button key={name} aria-current={page === name ? 'page' : undefined} onClick={() => navigate(name)}><Icon />{T[lang].nav[name]}</button>)}</nav>
     <div className="mode"><button className="secondary small" onClick={() => set({ lang: ar ? 'en' : 'ar' })} aria-label="Language"><Translate /> {ar ? 'English' : 'العربية'}</button>
       <label><span>Dataset</span><select aria-label="Dataset" value={mode} onChange={e => set({ mode: e.target.value })}><option value="demo">Demo data</option><option value="local">Local data</option></select></label></div>
@@ -289,5 +291,5 @@ export function App() {
     onCosts={(id, v) => setState(s => ({ ...s, costs: { ...s.costs, [id]: v } }))} onDecision={(id, v) => setState(s => ({ ...s, decisions: { ...s.decisions, [mode + ':' + id]: v } }))} />}
   {page === 'Impact' && <Impact {...{ state, pledges }} onAddCode={list => setState(s => ({ ...s, pledges: [...s.pledges, ...list.filter(p => !s.pledges.some(q => q.id === p.id))] }))}
     onNote={n => setState(s => ({ ...s, notes: [...s.notes, n] }))} onExport={exportData} onClear={clear} />}
-  <footer><span>Liwa Iftar Pledge · Tatweer Hackathon · Community track</span><span>{mode === 'demo' ? 'Demonstration mode · Synthetic activity' : 'Local prototype · Browser-only activity'}</span></footer></>;
+  <footer><span>Jani · Tatweer Hackathon · Community track</span><span>{mode === 'demo' ? 'Demonstration mode · Synthetic activity' : 'Local prototype · Browser-only activity'}</span></footer></>;
 }
