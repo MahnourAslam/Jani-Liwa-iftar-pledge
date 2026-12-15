@@ -5,7 +5,7 @@ import { FEE_RATE, RAMADAN_START, buyerTypes, decodePledge, demo, economics, enc
 
 const key = 'liwa-iftar-pledge-v1';
 const PARSE_URL = import.meta.env.VITE_PARSE_URL || ''; // URL of the deployed api/parse-worker.js; empty = keyword fallback
-const TEAM_WHATSAPP = ''; // set to the team number, digits only with country code, e.g. 9715XXXXXXXX
+const TEAM_WHATSAPP = '971585963882'; // set to the team number, digits only with country code, e.g. 9715XXXXXXXX
 const initial = { mode: 'demo', lang: 'en', pledges: [], demoPledges: demo, decisions: {}, prices: {}, costs: {}, notes: [] };
 const typesAr = ['شركة أو مكتب', 'مسجد أو إفطار خيري', 'نادٍ أو جمعية جامعية', 'مطعم أو مزوّد طعام', 'عائلة أو مجموعة'];
 const varietiesAr = ['خلاص', 'دباس'];
