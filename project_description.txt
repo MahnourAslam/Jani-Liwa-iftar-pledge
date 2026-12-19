@@ -1,0 +1,9 @@
+Jani connects Ramadan date buyers directly to named Liwa (Al Dhafra) farms. Al Dhafra grows some of the UAE's finest dates, but most are sold in bulk to factories for a few dirhams a kilo, where the farm's name disappears into unbranded boxes. Small institutional buyers (offices, mosques, clubs, caterers) have no easy way to buy direct from a named farm, and one small order is too little for a farm to pack and deliver.
+
+On Jani, buyers pledge dates from a named farm for Ramadan 2027. Pledges are pooled until the farm's minimum lot is reached, so small orders combine into one the farm will fulfil. A buyer pastes a WhatsApp-style message and an AI reader (Google Gemini) fills the pledge form in Arabic or English. The farmer sees the pooled demand and what they keep after a 5% fee, packing and delivery, then accepts, revises the price, or declines. Pledges are non-binding, no payment is taken, and a short code pools orders from other phones. The app is bilingual (Arabic/English, RTL).
+
+Who it is for: Al Dhafra date farmers (more income, kept identity) and UAE Ramadan bulk buyers (fresher dates, direct from a named farm).
+
+How it works: a static React web app (live link in the repo), with a Cloudflare Worker calling Gemini for the AI reader. The app, pooling logic and AI reader are live; farm names, prices and demo pledges are sample data, clearly labelled.
+
+Testing: on 19 Dec 2026 we tested at Al Aweer market (Dubai) with 3 real date sellers. None could name an individual farm; all buy through factories/suppliers in Al Ain, Ajman or Saudi; two quoted AED 10/kg; all three liked the pooled-order concept. This confirmed the farm-identity gap and set our sample price. They are market sellers, not Al Dhafra farmers; a real farm quote is the next step.

@@ -1,60 +1,73 @@
-# Liwa Iftar Pledge
+# Jani (جني)
 
-Tatweer Hackathon 2026 · Track 2 Community · Al Dhafra, UAE · Team mNm
+**Ramadan dates, straight from a named Liwa farm.**
 
-(Evolved from our earlier Dhafra Harvest prototype, same repository.)
+Team mNm · Tatweer Hackathon Edition 2 · Track 2: Community ("From visitors to opportunity") · Al Dhafra, UAE
 
-## Problem
+- **Live MVP:** https://mahnouraslam.github.io/Jani-Liwa-iftar-pledge/
+- **Demo video (≤3 min):** see `DEMO.md` / link below
+- **Pitch deck (8 slides):** `Jani_Tatweer_Pitch_Deck.pdf`
+- **For judges:** `JUDGES.md`
 
-Al Dhafra date farmers sell a large share of their crop in short festival windows or in bulk to traders and auctions. Ramadan is the biggest date-buying moment of the year, yet small farms have no easy way to reach organisations that buy in bulk: offices giving staff gifts, mosque and charity iftars, university clubs, restaurants and caterers.
+---
 
-## Solution
+## The problem
 
-Buyers **pledge** a quantity of Khalas or Dabbas dates from a named Liwa farm for Ramadan 2027. Pledges are **pooled** until the farm's minimum lot is reached. The farmer sees the pooled demand, what they would keep after packing, delivery and a 5% platform fee, and accepts, revises the price or declines. A suggested 30% deposit applies once a lot is confirmed.
+Al Dhafra grows some of the UAE's finest dates, but most are sold **in bulk to factories and distributors for a few dirhams a kilo**. In that chain the dates are blended into unbranded, graded stock, so **the farm's name — and its fair price — disappear**. Small institutional buyers (offices, mosques, clubs, caterers) who want dates for Ramadan have no easy way to buy directly from a named farm, and a single small order is usually too small for a farm to pack and deliver.
 
-- Buyers: pledge form, kg estimator (editable assumptions), live lot progress, English and Arabic.
-- Farmer: pooled demand, price and cost calculator, transparent farmer share.
-- Team: pledge codes from other phones can be pooled; tester notes; JSON export.
+On 19 Dec 2026 we tested this at Al Aweer market (Dubai Central Fruit & Vegetable Market) with **3 real date sellers**: none could name an individual farm, none sourced from Al Dhafra, and all bought through factories/suppliers.
 
-## What is real and what is not
+## The solution
 
-- The two lots in the app are **sample lots**. Farm name, prices and minimums are placeholders until a real seller confirms a quote.
-- Demo data is synthetic and labelled. Use **Local data** for real pledges.
-- Pledges are non-binding. There is no payment, authentication or backend: data stays in the browser, and pledges from other phones are pooled through short pledge codes.
-- Evidence of real use (seller quote, buyer letters of intent, tester notes) is listed in `evidence/` as it is collected. Nothing there is claimed until it exists.
+Jani lets Ramadan buyers **pledge** dates from a **named Liwa farm**, and **pools** small orders until the farm's minimum lot is reached.
 
-## AI order reader
+- **Buyer:** paste a WhatsApp-style order; an **AI reader (Google Gemini)** fills the pledge form in Arabic or English. Pledge a quantity at a maximum price. No payment is taken. A short code lets orders from other phones join the same pool.
+- **Pooling:** many small pledges combine into one order a farm will fulfil; a progress bar shows how close a pool is to the farm's minimum.
+- **Farmer:** sees pooled demand and exactly what they keep after a 5% fee, packing and delivery, then **accepts, revises the price, or declines**.
+- **Bilingual:** full Arabic and English, right-to-left.
 
-On the Pledge tab, a buyer can paste a WhatsApp-style message (Arabic or English). The app fills the form: people, days, kg, variety, buyer type, organisation and delivery date. The buyer must check every field before submitting.
+## Try it
 
-- `api/parse-worker.js` is a small Cloudflare Worker that sends the message to Google Gemini and returns only validated fields (`src/parse.js` `sanitize`). The API key is a Worker secret and is never in the site.
-- Deploy: `npx wrangler deploy api/parse-worker.js --name liwa-parse`, then `npx wrangler secret put GEMINI_API_KEY --name liwa-parse`. In the GitHub repo, add the Worker URL as an Actions variable named `PARSE_URL`, then re-run the workflow.
-- Until that is deployed the app uses simple keyword rules and says so on screen ("AI not connected"). It never claims AI was used when it was not.
+Open the live link above. In the app:
+1. **Buyer tab:** paste "Our mosque needs dates for 300 people for iftar, about 150 kg Khalas", press **Fill the form** (shows "Read by AI" when the AI reader is connected), then submit a pledge.
+2. **Farmer tab:** see the pooled demand and the farmer's net, then **Accept lot**.
+3. **Impact tab:** metrics, pool pledge codes, tester notes, and the **Demo / Local** dataset switch.
 
-## Run and test
-
+Run locally:
 ```sh
 cd app
 npm ci
-npm test
+npm test        # domain + AI-parser unit tests
 npm run dev
 ```
 
-`npm run build` produces `app/dist/client`. The Pages workflow runs the tests before publishing.
+## What is real, and what is sample
 
-## Pooling and economics
+- **Live:** the whole web app, the pooling and farmer-economics logic, the pledge-code pooling, and the **AI order reader** (Google Gemini via a Cloudflare Worker; the API key is a Worker secret, never in the site).
+- **Sample / placeholder (clearly labelled in-app):** the farm names, the per-kg prices, the minimum lots, and the demo pledges (synthetic). Prices are anchored to published UAE retail figures and to two AED 10/kg quotes from our market visit. No real Al Dhafra farm has confirmed a quote yet, and **no payments are taken**.
 
-A lot pools whole pledges whose maximum price is at or above the farmer's price, up to the lot's capacity. The lot confirms when pooled kg reaches the minimum. Revenue = kg × price. Farmer net = revenue − 5% fee − packing cost × kg − fixed delivery cost. Deposit suggestion = 30% of revenue.
+## What already exists, and how Jani differs
 
-The kg estimator assumes 3 dates per person per day at about 12 g each. These are planning assumptions, editable by the buyer.
+The UAE already has **eZad** (Al Foah / ADAFSA / Agthia), a B2B online **auction** marketplace connecting farmers to **wholesale buyers who buy in tonnes**, for dates above the subsidy ceiling. Jani serves the segment underneath it: **small institutional Ramadan buyers** whose individual orders are too small for a tonnes-based auction, **pooled** at a fixed quoted price, from a **named** farm. (See pitch deck slide 6.)
 
-## Sources of inspiration
+## AI tools used
 
-- Japan's furusato nozei (hometown donation) scheme, where people pledge to a region and receive its produce.
-- Local-first buying by hotels, such as the UAE's Sustainable Product initiative, which targets 25% local agricultural products in hotels and restaurants.
-- Ramadan date demand in the UAE (restaurants, hotels, mosques and gifting).
+- **Claude (Anthropic)** — research, code, tests, documentation, demo assets.
+- **Google Gemini** — the in-app AI order reader (`app/api/parse-worker.js`).
+- **ElevenLabs** — the demo-video voiceover.
+- **Google Veo / Flow** — cinematic b-roll clips in the demo video.
 
-## Limits
+## Changes since Milestone 3
 
-No payments, accounts, messaging or backend. Taxes, licences, food-safety rules and labelling for selling packed dates are not yet confirmed and must be checked with ADAFSA and the relevant authorities before any real sale. Ramadan 2027 is expected to begin around 8 February 2027, subject to moon sighting.
+- Renamed and rebranded to **Jani** (new logo, Arabic + English wordmark).
+- Added the **AI order reader** (Gemini) with a keyword fallback.
+- Made pooling visible: **% full** per pool, pool picker, and a live "your order completes this pool" hint.
+- Prices updated to **AED 10/kg** from the 19 Dec market visit; clearer "sample" labelling.
+- Clearer **Buyer / Farmer** views with confirmation feedback; "Your pledges this session" list.
+- Added `evidence/` (3 real sellers + stall photos), this README, `JUDGES.md`, and the pitch deck.
 
+## Team
+
+mNm — Mahnoor Aslam, Nuha Aburamadan, Samira AlSaqqa, Lilian Yousef Hassan.
+
+Submission is in English and open-sourced. No personal data of testers is stored (roles only).
