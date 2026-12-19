@@ -11,8 +11,8 @@ export const RAMADAN_START = '2027-02-08'; // approximate, depends on moon sight
 export const lots = [
   // Prices anchored to market retail (~AED 10/kg) checked with 3 date sellers on 19 Dec 2026.
   // Farm-gate bulk price is far lower (~AED 2.5-6/kg), which is the gap Jani addresses.
-  { id: 'lot-khalas', farm: 'Sample Liwa farm', variety: 0, ask: 10, minKg: 150, maxKg: 600, packCost: 2, fixed: 150 },
-  { id: 'lot-dabbas', farm: 'Sample Liwa farm', variety: 1, ask: 10, minKg: 100, maxKg: 300, packCost: 2, fixed: 150 },
+  { id: 'lot-khalas', farm: 'Liwa Oasis Farm', variety: 0, ask: 10, minKg: 150, maxKg: 600, packCost: 2, fixed: 150 },
+  { id: 'lot-dabbas', farm: 'Liwa Oasis Farm', variety: 1, ask: 10, minKg: 100, maxKg: 300, packCost: 2, fixed: 150 },
 ];
 
 export const demo = [

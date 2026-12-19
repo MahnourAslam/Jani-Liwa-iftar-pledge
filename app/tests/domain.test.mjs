@@ -79,3 +79,8 @@ test('two different pledges on the same lot get different ids and both pool', ()
   if (!pledges.some(q => q.id === again.id)) pledges.push(again);
   assert.equal(pledges.length, 2);
 });
+
+import { rulesParse as rp2 } from '../src/parse.js';
+test('keyword reader understands uni iftar', () => {
+  assert.equal(rp2('i want for uni iftar for 120 people').type, 2);
+});

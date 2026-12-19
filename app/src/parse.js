@@ -32,7 +32,7 @@ export function rulesParse(text) {
   out.days = /all of ramadan|whole ramadan|every day|طوال رمضان|كل يوم|الشهر كامل/.test(s) ? 30 : num(/(\d{1,2})\s*(?:days|day|يوم|ايام|أيام)/);
   if (/dabbas|دباس/.test(s)) out.variety = 1; else if (/khalas|khalaas|خلاص/.test(s)) out.variety = 0;
   if (/mosque|masjid|charity|مسجد|جامع|خيري|جمعية خيرية/.test(s)) out.type = 1;
-  else if (/universit|club|student|جامعة|نادي|طلاب|طلبة/.test(s)) out.type = 2;
+  else if (/universit|\buni\b|college|club|society|student|جامعة|نادي|طلاب|طلبة/.test(s)) out.type = 2;
   else if (/restaurant|cater|hotel|مطعم|كاترينج|فندق/.test(s)) out.type = 3;
   else if (/company|office|corporate|staff|شركة|مكتب|مؤسسة|موظف/.test(s)) out.type = 0;
   else if (/family|عائلة|أسرة|اسرة/.test(s)) out.type = 4;

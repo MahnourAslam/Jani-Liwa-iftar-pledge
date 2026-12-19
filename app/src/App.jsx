@@ -23,7 +23,7 @@ const num = (n, ar) => ar ? arNum(n) : n;
 const pct = (value, ar) => (ar ? arNum(Math.round(value * 100)) : Math.round(value * 100)) + '%';
 const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Dubai' }).format(new Date());
 const dateLabel = date => new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Dubai' });
-const farmName = (farm, ar) => (ar && farm === 'Sample Liwa farm') ? 'مزرعة تجريبية في ليوا' : farm;
+const farmName = (farm, ar) => (ar && farm === 'Liwa Oasis Farm') ? 'مزرعة واحة ليوا' : farm;
 
 const T = {
   en: {
@@ -37,7 +37,7 @@ const T = {
     estimateNote: 'Planning estimate: 3 dates per person per day at about 12 g each. Edit the kg if you know better.',
     kg: 'Quantity (kg)', by: 'Deliver by', price: 'Highest price you would pay (AED per kg)',
     consent: 'I understand this is a non-binding statement of intent and no payment is taken.', submit: 'Submit pledge',
-    saved: 'Pledge saved.', share: 'Send on WhatsApp', copy: 'Copy pledge code', copied: 'Copied',
+    saved: 'Pledge saved.', share: 'Send on WhatsApp', copy: 'Copy pledge code', copied: 'Copied', yourPledges: 'Your pledges this session',
     farmTitle: 'Pooled demand for your lot', farmText: 'See what buyers have pledged, what you would keep after packing and delivery, and decide whether to accept the lot.',
     accept: 'Accept lot', revise: 'Revise price', decline: 'Decline', save: 'Save price',
     paste: 'Paste an order message', pasteHint: 'e.g. Our mosque needs dates for 300 people for iftar, about 150 kg Khalas', fill: 'Fill the form', reading: 'Reading…',
@@ -60,7 +60,7 @@ const T = {
     estimateNote: 'تقدير للتخطيط: ٣ تمرات للشخص يومياً بوزن ١٢ غراماً تقريباً. عدّل الكمية إن كنت تعرف أفضل.',
     kg: 'الكمية (كغ)', by: 'التسليم قبل', price: 'أعلى سعر تقبله (درهم للكيلو)',
     consent: 'أفهم أن هذا تعبير عن نية غير ملزم ولا يتم أي دفع.', submit: 'أرسل التعهّد',
-    saved: 'تم حفظ تعهّدك.', share: 'أرسل عبر واتساب', copy: 'نسخ رمز التعهّد', copied: 'تم النسخ',
+    saved: 'تم حفظ تعهّدك.', share: 'أرسل عبر واتساب', copy: 'نسخ رمز التعهّد', copied: 'تم النسخ', yourPledges: 'تعهّداتك في هذه الجلسة',
     farmTitle: 'الطلبات المجمّعة لدفعتك', farmText: 'اطّلع على ما تعهّد به المشترون، وما ستحصل عليه بعد التعبئة والتوصيل، ثم قرّر قبول الدفعة.',
     accept: 'قبول الدفعة', revise: 'تعديل السعر', decline: 'رفض', save: 'حفظ السعر',
     paste: 'الصق رسالة الطلب', pasteHint: 'مثال: مسجدنا يحتاج تمور لـ ٣٠٠ شخص للإفطار، حوالي ١٥٠ كغ خلاص', fill: 'عبّئ النموذج', reading: 'جارٍ القراءة…',
@@ -100,6 +100,7 @@ function Buyer({ state, pledges, lang, onSubmit, navigate }) {
   const [saved, setSaved] = useState(null);
   const [copied, setCopied] = useState(false);
   const [type, setType] = useState(0), [org, setOrg] = useState(''), [by, setBy] = useState('2027-02-05');
+  const [mine, setMine] = useState([]);
   const [msg, setMsg] = useState(''), [reading, setReading] = useState(false), [readNote, setReadNote] = useState('');
   const noticeRef = useRef();
   useEffect(() => { if (saved) noticeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, [saved]);
@@ -113,6 +114,7 @@ function Buyer({ state, pledges, lang, onSubmit, navigate }) {
     const pledge = { id: crypto.randomUUID(), lot: lotId, type, org: org.trim().slice(0, 40),
       kg: Math.round(+data.get('kg')), by: data.get('by'), maxPrice: +data.get('price') };
     onSubmit(pledge);
+    setMine(list => [...list, pledge]);
     setSaved(pledge);
     setCopied(false);
   }
@@ -171,6 +173,7 @@ function Buyer({ state, pledges, lang, onSubmit, navigate }) {
             <div className="code" dir="ltr">{code}</div>
             <div className="actions"><button type="button" className="secondary" onClick={copy}><Copy /> {copied ? t.copied : t.copy}</button>
               <a className="primary link" href={wa} target="_blank" rel="noreferrer"><WhatsappLogo /> {t.share}</a></div></div></div>}
+          {mine.length > 0 && <div className="my-pledges"><b>{t.yourPledges} ({num(mine.length, ar)})</b><ul>{mine.map((p, i) => <li key={i}><bdi>{num(p.kg, ar)} {kgUnit(ar)}</bdi> {varietyName(lots.find(l => l.id === p.lot).variety, ar)} · {typeName(p.type, ar)}{p.org ? ' · ' + p.org : ''}</li>)}</ul></div>}
         </div>
         <form onSubmit={submit}>
           <label className="wide">{t.paste}<textarea rows="3" value={msg} maxLength="1200" placeholder={t.pasteHint} onChange={e => setMsg(e.target.value)} /></label>
