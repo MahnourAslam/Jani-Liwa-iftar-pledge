@@ -52,6 +52,8 @@ nav svg{font-size:1.25rem}
 .small{min-height:44px;padding:9px 13px;font-size:1rem}
 .link{text-decoration:none}
 button:disabled{opacity:.45;cursor:not-allowed}
+.primary:active,.secondary:active,nav button:active{transform:translateY(1px);filter:brightness(.94)}
+.primary:active{background:var(--gold-dk)}
 
 /* hero */
 .hero,.dash-hero{background-image:linear-gradient(90deg,#122a1df2 0%,#163020d9 55%,#16302033 92%),var(--photo);background-size:cover;background-position:center;color:#fffbee}
@@ -133,6 +135,10 @@ textarea{resize:vertical;line-height:1.5}
 .calc-results strong{font-size:1.25rem}
 hr{border:0;border-top:1px solid var(--olive-40);margin:18px 0}
 .decision{display:block;margin-top:12px;color:var(--olive-70)}
+.decision.set{display:flex;align-items:center;gap:8px;font-size:1rem;font-weight:700;padding:11px 13px;border-radius:var(--rad-s)}
+.decision.set.yes{background:#dff0d8;color:#1d3a26}
+.decision.set.no{background:#f3ddd6;color:#7a2e13}
+.decision.set svg{flex:none}
 
 /* impact */
 .notes{padding:0;margin:14px 0 0;list-style:none;display:grid;gap:8px}

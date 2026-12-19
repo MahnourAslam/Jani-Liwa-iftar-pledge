@@ -101,6 +101,8 @@ function Buyer({ state, pledges, lang, onSubmit, navigate }) {
   const [copied, setCopied] = useState(false);
   const [type, setType] = useState(0), [org, setOrg] = useState(''), [by, setBy] = useState('2027-02-05');
   const [msg, setMsg] = useState(''), [reading, setReading] = useState(false), [readNote, setReadNote] = useState('');
+  const noticeRef = useRef();
+  useEffect(() => { if (saved) noticeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, [saved]);
   const lot = lotOf(state, lots.find(l => l.id === lotId));
   const [price, setPrice] = useState(lot.ask);
   useEffect(() => setPrice(lot.ask), [lotId, lot.ask]);
@@ -165,7 +167,7 @@ function Buyer({ state, pledges, lang, onSubmit, navigate }) {
       <section className="panel interest" ref={form}>
         <div><span className="eyebrow">{ar ? 'تعهّد' : 'PLEDGE'}</span><h2>{t.formTitle}</h2><p>{t.formNote}</p>
           <p className="fine">{ar ? `رمضان ٢٠٢٧ يبدأ تقريباً في ${RAMADAN_START}.` : `Ramadan 2027 begins around ${dateLabel(RAMADAN_START)} (subject to moon sighting).`}</p>
-          {saved && <div className="notice" role="status"><Check /><div><b>{t.saved}</b><br />{num(savedEco.kg, ar)} / {num(savedLot.minKg, ar)} {kgUnit(ar)} {t.pledged} · {savedEco.confirmed ? t.confirmed : `${t.open} ${num(savedEco.needed, ar)} ${kgUnit(ar)}`}.
+          {saved && <div className="notice" role="status" ref={noticeRef}><Check /><div><b>{t.saved}</b><br />{num(savedEco.kg, ar)} / {num(savedLot.minKg, ar)} {kgUnit(ar)} {t.pledged} · {savedEco.confirmed ? t.confirmed : `${t.open} ${num(savedEco.needed, ar)} ${kgUnit(ar)}`}.
             <div className="code" dir="ltr">{code}</div>
             <div className="actions"><button type="button" className="secondary" onClick={copy}><Copy /> {copied ? t.copied : t.copy}</button>
               <a className="primary link" href={wa} target="_blank" rel="noreferrer"><WhatsappLogo /> {t.share}</a></div></div></div>}
@@ -232,7 +234,8 @@ function Farm({ state, pledges, lang, onPrice, onCosts, onDecision }) {
         <button className="secondary" onClick={() => setRevising(!revising)}>{t.revise}</button>
         <button className="secondary" onClick={() => onDecision(lotId, { status: 'Lot declined' })}>{t.decline}</button></div>
       {revising && <p className="fine">{ar ? 'عدّل السعر أعلاه، وستُستبعد التعهّدات التي سقفها أقل.' : 'Change the price above. Pledges with a lower maximum drop out automatically.'}</p>}
-      <small className="decision" role="status">{decision?.status || (ar ? 'بانتظار قرار المزارع' : 'Awaiting farmer decision')} · {ar ? 'محفوظ في هذا المتصفح فقط' : 'Recorded in this browser only'}</small>
+      {decision ? <p className={'decision set ' + (decision.status === 'Lot declined' ? 'no' : 'yes')} role="status"><Check weight="bold" /> {decision.status === 'Lot accepted' ? (ar ? 'تم قبول الدفعة' : 'Lot accepted') : (ar ? 'تم رفض الدفعة' : 'Lot declined')} · {ar ? 'محفوظ في هذا المتصفح' : 'saved in this browser'}</p>
+        : <small className="decision" role="status">{ar ? 'بانتظار قرار المزارع' : 'Awaiting farmer decision'} · {ar ? 'محفوظ في هذا المتصفح فقط' : 'recorded in this browser only'}</small>}
     </aside></section>
   </main>;
 }

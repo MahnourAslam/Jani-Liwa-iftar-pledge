@@ -9,8 +9,10 @@ export const RAMADAN_START = '2027-02-08'; // approximate, depends on moon sight
 
 // SAMPLE lots. Names and prices are placeholders until a real seller confirms a quote.
 export const lots = [
-  { id: 'lot-khalas', farm: 'Sample Liwa farm', variety: 0, ask: 28, minKg: 150, maxKg: 600, packCost: 3, fixed: 150 },
-  { id: 'lot-dabbas', farm: 'Sample Liwa farm', variety: 1, ask: 32, minKg: 100, maxKg: 300, packCost: 3, fixed: 150 },
+  // Prices anchored to market retail (~AED 10/kg) checked with 3 date sellers on 19 Dec 2026.
+  // Farm-gate bulk price is far lower (~AED 2.5-6/kg), which is the gap Jani addresses.
+  { id: 'lot-khalas', farm: 'Sample Liwa farm', variety: 0, ask: 10, minKg: 150, maxKg: 600, packCost: 2, fixed: 150 },
+  { id: 'lot-dabbas', farm: 'Sample Liwa farm', variety: 1, ask: 10, minKg: 100, maxKg: 300, packCost: 2, fixed: 150 },
 ];
 
 export const demo = [
@@ -68,6 +70,6 @@ export function decodePledge(code) {
     if (!lots.some(l => l.id === lot) || !Number.isInteger(type) || type < 0 || type >= buyerTypes.length) return null;
     if (!Number.isInteger(kg) || kg < 1 || kg > 5000 || !(maxPrice >= 1 && maxPrice <= 500)) return null;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(by)) return null;
-    return { id: 'code-' + text.slice(5, 21), lot, type, kg, by, maxPrice, org: String(org || '').slice(0, 40), source: 'code' };
+    return { id: 'code-' + text.slice(5), lot, type, kg, by, maxPrice, org: String(org || '').slice(0, 40), source: 'code' };
   } catch { return null; }
 }

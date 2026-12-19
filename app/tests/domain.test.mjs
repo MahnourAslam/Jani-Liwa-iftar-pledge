@@ -6,22 +6,22 @@ const khalas = lots.find(l => l.id === 'lot-khalas');
 const dabbas = lots.find(l => l.id === 'lot-dabbas');
 
 test('a lot confirms when pledges within the farmer price reach the minimum', () => {
-  const result = economics(khalas, demo);
-  assert.equal(result.kg, 190); // 90 + 60 + 40; the 25 kg pledge caps at AED 26 and is excluded
-  assert.equal(result.count, 3);
-  assert.equal(result.revenue, 5320);
-  assert.equal(result.fee, 266);
-  assert.equal(result.net, 4334);
-  assert.equal(result.deposit, 1596);
+  const result = economics(khalas, demo); // ask AED 10, so all four demo pledges qualify
+  assert.equal(result.kg, 215); // 90 + 60 + 25 + 40
+  assert.equal(result.count, 4);
+  assert.equal(result.revenue, 2150);
+  assert.equal(result.fee, 107.5);
+  assert.equal(result.net, 1462.5); // 2150 - 107.5 fee - 430 packing - 150 fixed
+  assert.equal(result.deposit, 645);
   assert.equal(result.confirmed, true);
 });
 
 test('a lot below its minimum stays open and reports what is still needed', () => {
   const result = economics(dabbas, demo);
-  assert.equal(result.kg, 45);
+  assert.equal(result.kg, 65); // 45 + 20
   assert.equal(result.confirmed, false);
-  assert.equal(result.needed, 55);
-  assert.equal(result.progress, 0.45);
+  assert.equal(result.needed, 35);
+  assert.equal(result.progress, 0.65);
 });
 
 test('a higher farmer price excludes buyers whose maximum is lower', () => {
@@ -62,4 +62,20 @@ test('rules parser reads English and Arabic order messages', () => {
 test('sanitize drops invalid fields and unknown keys', () => {
   assert.deepEqual(sanitize({ people: 99999, kg: '120', type: 9, variety: 1, by: '2028-01-01', org: '  Acme  ', evil: 'x' }), { kg: 120, variety: 1, org: 'Acme' });
   assert.deepEqual(sanitize(null), {});
+});
+
+test('two different pledges on the same lot get different ids and both pool', () => {
+  const a = encodePledge({ lot: 'lot-khalas', type: 0, kg: 90, by: '2027-02-04', maxPrice: 30, org: 'Office A' });
+  const b = encodePledge({ lot: 'lot-khalas', type: 1, kg: 60, by: '2027-02-05', maxPrice: 28, org: 'Mosque B' });
+  const pa = decodePledge(a), pb = decodePledge(b);
+  assert.ok(pa && pb);
+  assert.notEqual(pa.id, pb.id);
+  // simulate the app's dedup-on-add
+  let pledges = [];
+  for (const p of [pa, pb]) if (!pledges.some(q => q.id === p.id)) pledges.push(p);
+  assert.equal(pledges.length, 2);
+  // the same code pasted twice is still deduped to one
+  const again = decodePledge(a);
+  if (!pledges.some(q => q.id === again.id)) pledges.push(again);
+  assert.equal(pledges.length, 2);
 });
