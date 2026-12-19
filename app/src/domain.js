@@ -16,12 +16,13 @@ export const lots = [
 ];
 
 export const demo = [
-  ['lot-khalas', 0, 90, '2027-02-04', 30, 'Demo company A'],
-  ['lot-khalas', 1, 60, '2027-02-05', 30, 'Demo mosque committee'],
-  ['lot-khalas', 2, 25, '2027-02-03', 26, 'Demo student club'],
-  ['lot-khalas', 3, 40, '2027-02-05', 35, 'Demo caterer'],
-  ['lot-dabbas', 0, 45, '2027-02-04', 34, 'Demo company B'],
-  ['lot-dabbas', 4, 20, '2027-02-06', 30, 'Demo family'],
+  // Khalas pool sits at 120/150 (80%) so a new pledge visibly completes it on screen.
+  ['lot-khalas', 0, 60, '2027-02-04', 30, 'Demo company A'],
+  ['lot-khalas', 1, 40, '2027-02-05', 30, 'Demo mosque committee'],
+  ['lot-khalas', 2, 20, '2027-02-03', 26, 'Demo student club'],
+  // Dabbas pool is already confirmed at 115/100 so the farmer view shows a confirmed lot.
+  ['lot-dabbas', 0, 70, '2027-02-04', 34, 'Demo company B'],
+  ['lot-dabbas', 3, 45, '2027-02-06', 30, 'Demo caterer'],
 ].map(([lot, type, kg, by, maxPrice, org], i) => ({ id: 'demo-' + i, lot, type, kg, by, maxPrice, org }));
 
 // Rough planning estimate only. Defaults are editable assumptions, not measured values.

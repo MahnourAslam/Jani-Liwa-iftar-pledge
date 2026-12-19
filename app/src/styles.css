@@ -175,3 +175,17 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 .my-pledges{margin-top:14px}.my-pledges b{font-size:.875rem}.my-pledges ul{margin:6px 0 0;padding-inline-start:1.1rem;display:grid;gap:4px}.my-pledges li{font-size:.875rem;color:var(--olive-70)}
+
+/* pooling made visible */
+.pool-status{margin:4px 0 6px;padding:13px 14px;border:1.5px solid var(--olive);border-radius:var(--rad-l);background:#eef4e6}
+.pool-status.done{border-color:#2e7d32;background:#e3f3d8}
+.pool-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.875rem;margin-bottom:8px}
+.pool-pct{font-weight:800;color:var(--olive);white-space:nowrap}
+.pool-line{margin-top:8px;font-size:.875rem;color:var(--olive)}
+.pool-line strong{color:var(--olive)}
+.pool-status.done .pool-line strong{color:#1f6b22}
+.lot-img{position:relative}
+.pool-pill{position:absolute;top:10px;inset-inline-end:10px;background:#122a1de6;color:#fffbee;font-size:.75rem;font-weight:800;letter-spacing:.02em;padding:4px 9px;border-radius:999px}
+.pool-pill.done{background:#2e7d32e6}
+.join-tag{display:inline-block;font-size:.8rem;font-weight:700;color:var(--olive-70)}
+.lot.chosen .join-tag{color:#1f6b22}

@@ -30,7 +30,7 @@ const T = {
     nav: { Pledge: 'Buyer', Farm: 'Farmer', Impact: 'Impact' },
     tag: 'LIWA, AL DHAFRA · RAMADAN 2027', title: 'Ramadan iftar, from Liwa farms.',
     text: 'Pledge dates from named Liwa farms for your office, mosque or club. Orders are pooled until a farm’s minimum lot is reached, and the farmer is paid directly.',
-    plan: 'Make a pledge', lotsTitle: 'Open lots', sample: 'Sample lots. Farm names and prices are placeholders until a real seller confirms a quote.',
+    plan: 'Make a pledge', lotsTitle: 'Open pools', sample: 'Sample pools. Farm names and prices are placeholders until a real seller confirms a quote.',
     pledged: 'pledged', min: 'minimum', open: 'Needs', confirmed: 'Lot confirmed',
     formTitle: 'Pledge dates for Ramadan', formNote: 'A pledge is a non-binding statement of intent. Nothing is paid now. Confirmation and deposit are agreed with the farmer.',
     lot: 'Lot', type: 'Who is pledging', org: 'Organisation name (optional)', people: 'People to serve', days: 'Days', estimate: 'Estimate kg',
@@ -152,15 +152,17 @@ function Buyer({ state, pledges, lang, onSubmit, navigate }) {
     <main className="container">
       <p className="role" role="status"><Users /> {t.buyerRole}</p>
       {state.mode === 'demo' && <p className="banner" role="status">{t.demoBuyer}</p>}
-      <section className="section-title"><div><span className="eyebrow">{t.lotsTitle}</span><h2>{ar ? 'اختر مزرعة ودفعة.' : 'Pick a farm and variety.'}</h2></div><p>{t.sample}</p></section>
+      <section className="section-title"><div><span className="eyebrow">{t.lotsTitle}</span><h2>{ar ? 'اختر دفعة للانضمام إليها.' : 'Pick a pool to join.'}</h2></div><p>{t.sample}</p></section>
       <div className="lots">{lots.map((raw, i) => {
         const l = lotOf(state, raw), e = economics(l, pledges, l.ask, l);
         const atMin = (l.minKg * l.ask * (1 - FEE_RATE) - l.minKg * l.packCost - l.fixed) / l.minKg;
         return <button key={l.id} className={'lot ' + (lotId === l.id ? 'chosen' : '')} aria-pressed={lotId === l.id} onClick={() => setLotId(l.id)}>
-          <img src={lotImages[i % lotImages.length]} alt={ar ? 'نخيل في مزرعة بليوا' : 'Date palms in a Liwa farm'} />
+          <div className="lot-img"><img src={lotImages[i % lotImages.length]} alt={ar ? 'نخيل في مزرعة بليوا' : 'Date palms in a Liwa farm'} />
+            <span className={'pool-pill' + (e.confirmed ? ' done' : '')}>{pct(e.progress, ar)} {ar ? 'ممتلئة' : 'full'}</span></div>
           <div><span className="eyebrow">{farmName(l.farm, ar)}</span><h3>{varietyName(l.variety, ar)} · <Price amount={l.ask} ar={ar} /></h3>
             <Bar value={e.progress} label={`${e.kg} of ${l.minKg} kg`} />
             <p><b>{num(e.kg, ar)}</b> / {num(l.minKg, ar)} {kgUnit(ar)} {t.pledged} · {e.confirmed ? t.confirmed : `${t.open} ${num(e.needed, ar)} ${kgUnit(ar)}`}</p>
+            <span className="join-tag">{lotId === l.id ? (ar ? '✓ مختارة' : '✓ Selected') : (ar ? 'انقر للانضمام لهذه الدفعة' : 'Tap to join this pool')}</span>
             <small>{ar
               ? <>يحصل المزارع على ما يقارب <Price amount={atMin} ar={ar} /> عند الحد الأدنى {num(l.minKg, ar)} كغ</>
               : <>Farmer keeps about <Price amount={atMin} ar={ar} /> at the {l.minKg} kg minimum</>}</small></div>
@@ -181,6 +183,21 @@ function Buyer({ state, pledges, lang, onSubmit, navigate }) {
           {!msg.trim() && !readNote && <p className="fine wide">{t.fillHelp}</p>}
           {readNote && <p className="fine wide" role="status">{readNote}</p>}
           <label className="wide">{t.lot}<select value={lotId} onChange={e => setLotId(e.target.value)}>{lots.map(l => <option key={l.id} value={l.id}>{farmName(l.farm, ar)} · {varietyName(l.variety, ar)}</option>)}</select></label>
+          {(() => {
+            const pe = economics(lot, pledges, lot.ask, lot);
+            const projected = Math.min(lot.maxKg, pe.kg + (+kg || 0));
+            const projPct = Math.round(projected / lot.minKg * 100);
+            const hint = pe.confirmed
+              ? (ar ? 'هذه الدفعة بلغت حدها الأدنى. تعهّدك يُضاف إلى الطلب.' : 'This pool already met its minimum — your pledge adds to the order.')
+              : projected >= lot.minKg
+                ? (ar ? `كميتك (${num(+kg || 0, ar)} كغ) تُكمل هذه الدفعة! 🎉` : `Your ${(+kg || 0)} kg completes this pool! 🎉`)
+                : (ar ? `كميتك تصل بالدفعة إلى ${num(projPct, ar)}٪` : `Your ${(+kg || 0)} kg brings this pool to ${projPct}%`);
+            return <div className={'pool-status wide' + (projected >= lot.minKg ? ' done' : '')}>
+              <div className="pool-head"><span>{ar ? 'أنت تنضم إلى دفعة:' : 'You are joining the pool:'} <b>{farmName(lot.farm, ar)} · {varietyName(lot.variety, ar)}</b></span><span className="pool-pct">{pct(pe.progress, ar)} {ar ? 'ممتلئة' : 'full'}</span></div>
+              <Bar value={pe.progress} label={`${pe.kg} of ${lot.minKg} kg`} />
+              <p className="pool-line">{num(pe.kg, ar)} / {num(lot.minKg, ar)} {kgUnit(ar)} · <strong>{hint}</strong></p>
+            </div>;
+          })()}
           <label>{t.type}<select name="type" value={type} onChange={e => setType(+e.target.value)}>{buyerTypes.map((_, i) => <option key={i} value={i}>{typeName(i, ar)}</option>)}</select></label>
           <label>{t.org}<input name="org" maxLength="40" value={org} onChange={e => setOrg(e.target.value)} /></label>
           <label>{t.people}<input type="number" min="1" max="5000" value={est.people} onChange={e => setEst({ ...est, people: +e.target.value })} /></label>

@@ -6,28 +6,28 @@ const khalas = lots.find(l => l.id === 'lot-khalas');
 const dabbas = lots.find(l => l.id === 'lot-dabbas');
 
 test('a lot confirms when pledges within the farmer price reach the minimum', () => {
-  const result = economics(khalas, demo); // ask AED 10, so all four demo pledges qualify
-  assert.equal(result.kg, 215); // 90 + 60 + 25 + 40
-  assert.equal(result.count, 4);
-  assert.equal(result.revenue, 2150);
-  assert.equal(result.fee, 107.5);
-  assert.equal(result.net, 1462.5); // 2150 - 107.5 fee - 430 packing - 150 fixed
-  assert.equal(result.deposit, 645);
+  const result = economics(dabbas, demo); // 70 + 45 = 115, over the 100 kg minimum
+  assert.equal(result.kg, 115);
+  assert.equal(result.count, 2);
+  assert.equal(result.revenue, 1150);
+  assert.equal(result.fee, 57.5);
+  assert.equal(result.net, 712.5); // 1150 - 57.5 fee - 230 packing - 150 fixed
+  assert.equal(result.deposit, 345);
   assert.equal(result.confirmed, true);
 });
 
 test('a lot below its minimum stays open and reports what is still needed', () => {
-  const result = economics(dabbas, demo);
-  assert.equal(result.kg, 65); // 45 + 20
+  const result = economics(khalas, demo); // 60 + 40 + 20 = 120, under the 150 kg minimum
+  assert.equal(result.kg, 120);
   assert.equal(result.confirmed, false);
-  assert.equal(result.needed, 35);
-  assert.equal(result.progress, 0.65);
+  assert.equal(result.needed, 30);
+  assert.equal(result.progress, 0.8);
 });
 
 test('a higher farmer price excludes buyers whose maximum is lower', () => {
-  assert.equal(economics(khalas, demo, 31).kg, 40);
-  assert.equal(economics(khalas, demo, 40).kg, 0);
-  assert.equal(economics(khalas, demo, 40).net, 0);
+  assert.equal(economics(khalas, demo, 27).kg, 100); // excludes the 20 kg pledge capped at AED 26
+  assert.equal(economics(khalas, demo, 31).kg, 0);
+  assert.equal(economics(khalas, demo, 31).net, 0);
 });
 
 test('capacity keeps whole pledges together', () => {
